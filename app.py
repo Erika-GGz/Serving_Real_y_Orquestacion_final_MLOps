@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
 TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
-RUN_ID = os.getenv("RUN_ID", "45ff13aae3f946aeb9a39af611883ce8")
+RUN_ID = os.getenv("RUN_ID", "a437dcaf51e14aef813a89c84de73f38")
 MODEL_URI = os.getenv("MODEL_URI", f"runs:/{RUN_ID}/iris_model")
 
 SPECIES = {0: "setosa", 1: "versicolor", 2: "virginica"}
