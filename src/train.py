@@ -6,13 +6,14 @@ import csv
 
 import mlflow
 import mlflow.sklearn
+import os
 from sklearn.ensemble import RandomForestClassifier
 
 TRAIN_PATH = "data/processed/train.csv"
 TEST_PATH = "data/processed/test.csv"
 TARGET = "species"
 
-mlflow.set_tracking_uri("sqlite:///mlflow.db")
+mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db"))
 mlflow.set_experiment("Proyecto_Final_Grado")
 
 

@@ -1,0 +1,48 @@
+services:
+  mlflow:
+    build: .
+    image: iris-mlops:latest
+    container_name: mlflow-ui
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --serve-artifacts
+      --allowed-hosts "mlflow:5000,localhost:5000,127.0.0.1:5000"
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_data:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  api:
+    build: .
+    image: iris-mlops:latest
+    container_name: iris-api
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      RUN_ID: ${RUN_ID:-}
+    ports:
+      - "8000:8000"
+
+  train:
+    build: .
+    image: iris-mlops:latest
+    profiles: ["train"]
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    command: ["python", "run_pipeline.py"]
+
+volumes:
+  mlflow_data:
